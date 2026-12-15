@@ -40,11 +40,12 @@ def test_marshal(exc, type_):
     }
 
 
-def test_marshal_strict_requires_uri():
+@pytest.mark.parametrize("uri", ["", None])
+def test_marshal_strict_requires_uri(uri: str):
     e = NotFoundError("detail")
 
     with pytest.raises(ValueError, match=r"Strict mode requires a uri template."):
-        e.marshal(strict=True)
+        e.marshal(strict=True, uri=uri)
 
 
 def test_marshal_strict_defaults_type_to_aboutblank():
