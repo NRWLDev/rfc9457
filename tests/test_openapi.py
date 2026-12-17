@@ -1,7 +1,7 @@
 import pytest
 
 from rfc9457 import BadRequestProblem, NotFoundProblem, Problem
-from rfc9457.openapi import problem_component, problem_response
+from rfc9457.openapi import generic_error_responses, problem_component, problem_response
 
 
 def test_problem_response():
@@ -178,3 +178,41 @@ def test_problem_response_duplicate_titles():
         "Base http exception. (2)": {"value": examples[1]},
         "Base http exception. (3)": {"value": examples[2]},
     }
+
+
+def _generic_response(description, type_):
+    return {
+        "description": description,
+        "content": {
+            "application/problem+json": {
+                "schema": {
+                    "$ref": "#/components/schemas/Problem",
+                },
+                "example": {
+                    "type": type_,
+                    "title": "User facing error message.",
+                    "status": 400 if description == "Client Error" else 500,
+                    "detail": "Additional error context.",
+                },
+            },
+        },
+    }
+
+
+def test_generic_error_responses():
+    assert generic_error_responses() == {
+        "4XX": _generic_response("Client Error", "client-error-type"),
+        "5XX": _generic_response("Server Error", "server-error-type"),
+    }
+
+
+def test_generic_error_responses_with_uri():
+    assert generic_error_responses(uri="https://docs/errors/{type}", strict=True) == {
+        "4XX": _generic_response("Client Error", "https://docs/errors/client-error-type"),
+        "5XX": _generic_response("Server Error", "https://docs/errors/server-error-type"),
+    }
+
+
+def test_generic_error_responses_strict_requires_uri():
+    with pytest.raises(ValueError, match=r"Strict mode requires a uri template."):
+        generic_error_responses(strict=True)
