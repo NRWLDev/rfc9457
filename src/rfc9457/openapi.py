@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import typing as t
 
+from rfc9457 import Problem
+
 
 def problem_response(
     description: str,
@@ -40,6 +42,37 @@ def problem_response(
         "content": {
             "application/problem+json": media_type,
         },
+    }
+
+
+def generic_error_responses(*, uri: str = "", strict: bool = False) -> dict[str, dict[str, t.Any]]:
+    """Generate generic `4XX` and `5XX` openapi response definitions.
+
+    Args:
+        uri: URI / URI template used to marshal the example problems, see `Problem.marshal`.
+        strict: Marshal the example problems in strict mode, see `Problem.marshal`.
+    """
+    client_error = Problem(
+        "User facing error message.",
+        type_="client-error-type",
+        status=400,
+        detail="Additional error context.",
+    )
+    server_error = Problem(
+        "User facing error message.",
+        type_="server-error-type",
+        status=500,
+        detail="Additional error context.",
+    )
+    return {
+        "4XX": problem_response(
+            description="Client Error",
+            examples=[client_error.marshal(uri=uri, strict=strict)],
+        ),
+        "5XX": problem_response(
+            description="Server Error",
+            examples=[server_error.marshal(uri=uri, strict=strict)],
+        ),
     }
 
 
