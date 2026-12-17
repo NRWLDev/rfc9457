@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.5.0 - 2026-12-17
+
+### Bug fixes
+
+- Support pickling keyword-built problems and harden marshal and openapi examples [#30](https://github.com/NRWLDev/rfc9457/issues/30) [[24eb146](https://github.com/NRWLDev/rfc9457/commit/24eb1460ce4430f726afdb5c3c15ee56db5108fe)]
+
+### Features and Improvements
+
+- Add generic_error_responses openapi helper for default 4XX/5XX responses [#32](https://github.com/NRWLDev/rfc9457/issues/32) [[945613a](https://github.com/NRWLDev/rfc9457/commit/945613abe285744ec9f67ef1c44211c032e6239e)]
+- **Breaking** Generate acronym-aware problem types, accept Mapping headers and reject reserved extras [#31](https://github.com/NRWLDev/rfc9457/issues/31) [[cda81bd](https://github.com/NRWLDev/rfc9457/commit/cda81bddf932b147b71992602c882d28d4f2b13a)]
+- **Breaking** Drop support for Python 3.10 [[1c1717a](https://github.com/NRWLDev/rfc9457/commit/1c1717a043fcd2de121b5ea3a24448e55235ec13)]
+
+### Miscellaneous
+
+- Drop redundant ruff ignores and annotate extra problem members [[3729e32](https://github.com/NRWLDev/rfc9457/commit/3729e323febf0889e80d92f1744f87c62cbfb5c1)]
+- Align ruff versions and drop preview formatting [[86ffb96](https://github.com/NRWLDev/rfc9457/commit/86ffb96e566fe0dd248c9dfa991b60224f2cf96f)]
+- Migrate changelog generation from changelog-gen to git-cliff [[366da55](https://github.com/NRWLDev/rfc9457/commit/366da554c8dc7144814706cbfe834bf0ec5503ac)]
+- Move dev dependencies to a dependency group [[0214735](https://github.com/NRWLDev/rfc9457/commit/021473575934f323393d92005d8c4070218a0df6)]
+- Migrate from pre-commit to prek [[cf34896](https://github.com/NRWLDev/rfc9457/commit/cf348960c5fc711b4bbae9f4fd6240611e047474)]
+- Upgrade ty to 1.x and use the astral ty pre-commit hook [[78e5303](https://github.com/NRWLDev/rfc9457/commit/78e5303b93479a5eeb104af944c730e5d58ea5eb)]
+- Drop macOS from most test matrices and cancel superseded runs [[08c6cb7](https://github.com/NRWLDev/rfc9457/commit/08c6cb755ea0406ee85110a3dc71a0689ed6d307)]
+- Set up Python 3.10 instead of 3.9 in workflows [[3efa089](https://github.com/NRWLDev/rfc9457/commit/3efa089256e962163e7c5d04e5a7269c74800b45)]
+- Add explicit test for empty string and null uri. [[b99ca48](https://github.com/NRWLDev/rfc9457/commit/b99ca48440b1bb10addedbc095a524f3f95b41a3)]
+- Add ty pre-commit [[082de9c](https://github.com/NRWLDev/rfc9457/commit/082de9cbaacc1e8b88cb7b1f2ef503204f764cd8)]
+- Add type checking to style pipeline [[9e271a5](https://github.com/NRWLDev/rfc9457/commit/9e271a504d0972fe8e158ecaf561c13f995b582b)]
+
 ## v0.4.1 - 2026-02-10
 
 ### Miscellaneous

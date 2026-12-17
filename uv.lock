@@ -387,7 +387,7 @@ wheels = [
 
 [[package]]
 name = "rfc9457"
-version = "0.4.1"
+version = "0.5.0"
 source = { editable = "." }
 dependencies = [
     { name = "multidict" },
