@@ -30,7 +30,7 @@
 
 ### Features and Improvements
 
-- Add support for component and response generation in dependent libraries. [[17](https://github.com/NRWLDev/rfc9457/issues/17)] [[6f3bdfc](https://github.com/NRWLDev/rfc9457/commit/6f3bdfc05905e3355be567e1d99713ac3e5d4389)]
+- Add support for component and response generation in dependent libraries. [#17](https://github.com/NRWLDev/rfc9457/issues/17) [[6f3bdfc](https://github.com/NRWLDev/rfc9457/commit/6f3bdfc05905e3355be567e1d99713ac3e5d4389)]
 
 ## v0.3.3 - 2025-05-05
 
@@ -52,13 +52,13 @@
 
 ### Bug fixes
 
-- **Breaking** Remove deprecated strip_debug flags. [[14](https://github.com/NRWLDev/rfc9457/issues/14)] [[6aad339](https://github.com/NRWLDev/rfc9457/commit/6aad339a510e275f8c47104c18511439f7c8439b)]
+- **Breaking** Remove deprecated strip_debug flags. [#14](https://github.com/NRWLDev/rfc9457/issues/14) [[6aad339](https://github.com/NRWLDev/rfc9457/commit/6aad339a510e275f8c47104c18511439f7c8439b)]
 
 ## v0.2.3 - 2024-10-01
 
 ### Miscellaneous
 
-- Add in deprecation warning for removal of strip_debug flag. [[15](https://github.com/NRWLDev/rfc9457/issues/15)] [[db72fe7](https://github.com/NRWLDev/rfc9457/commit/db72fe7c8b37280b5ed71b720d02ba017ef1bac9)]
+- Add in deprecation warning for removal of strip_debug flag. [#15](https://github.com/NRWLDev/rfc9457/issues/15) [[db72fe7](https://github.com/NRWLDev/rfc9457/commit/db72fe7c8b37280b5ed71b720d02ba017ef1bac9)]
 
 ## v0.2.2 - 2024-09-09
 
@@ -86,8 +86,8 @@
 
 ### Features and Improvements
 
-- Add `strict` mode for marshal, enforce use of uri and default to `about:blank` for type. [[#11](https://github.com/NRWLDev/rfc9457/issues/11)] [[2f7420b](https://github.com/NRWLDev/rfc9457/commit/2f7420bfbbdfd7e9a05988eb9dbdc174b8add6f6)]
-- Add `uri` param to `marshall` and deprecate `type_base_url`. [[#6](https://github.com/NRWLDev/rfc9457/issues/6)] [[eef42ea](https://github.com/NRWLDev/rfc9457/commit/eef42eac3b09d3782de27a280bd7f7f2b7645e1f)] [@dmyersturnbull](https://github.com/dmyersturnbull)
+- Add `strict` mode for marshal, enforce use of uri and default to `about:blank` for type. [#11](https://github.com/NRWLDev/rfc9457/issues/11) [[2f7420b](https://github.com/NRWLDev/rfc9457/commit/2f7420bfbbdfd7e9a05988eb9dbdc174b8add6f6)]
+- Add `uri` param to `marshall` and deprecate `type_base_url`. [#6](https://github.com/NRWLDev/rfc9457/issues/6) [[eef42ea](https://github.com/NRWLDev/rfc9457/commit/eef42eac3b09d3782de27a280bd7f7f2b7645e1f)] [@dmyersturnbull](https://github.com/dmyersturnbull)
 
 ### Miscellaneous
 
@@ -97,7 +97,7 @@
 
 ### Bug fixes
 
-- **Breaking:** Correctly match the RFC9457 spec with detail not details. [[#8](https://github.com/NRWLDev/rfc9457/issues/8)] [[59a3325](https://github.com/NRWLDev/rfc9457/commit/59a33254386ec677209945871f0182914c403dd7)]
+- **Breaking** Correctly match the RFC9457 spec with detail not details. [#8](https://github.com/NRWLDev/rfc9457/issues/8) [[59a3325](https://github.com/NRWLDev/rfc9457/commit/59a33254386ec677209945871f0182914c403dd7)]
 
 ### Miscellaneous
 
@@ -111,25 +111,25 @@
 
 ### Features and Improvements
 
-- Add support for type base urls on marshal. [[#6](https://github.com/NRWLDev/rfc9457/issues/6)] [[8b50ee0](https://github.com/NRWLDev/rfc9457/commit/8b50ee02c5b8bde6aee96c5d6e7ccf580fca04d7)]
+- Add support for type base urls on marshal. [#6](https://github.com/NRWLDev/rfc9457/issues/6) [[8b50ee0](https://github.com/NRWLDev/rfc9457/commit/8b50ee02c5b8bde6aee96c5d6e7ccf580fca04d7)]
 
 ## v0.0.9 - 2024-05-31
 
 ### Features and Improvements
 
-- Add support for Redirect base class with explicit location argument. [[#3](https://github.com/NRWLDev/rfc9457/issues/3)] [[e805089](https://github.com/NRWLDev/rfc9457/commit/e80508967109c216a17b1bb17b91c9d0dce581d2)]
+- Add support for Redirect base class with explicit location argument. [#3](https://github.com/NRWLDev/rfc9457/issues/3) [[e805089](https://github.com/NRWLDev/rfc9457/commit/e80508967109c216a17b1bb17b91c9d0dce581d2)]
 
 ## v0.0.8 - 2024-05-24
 
 ### Bug fixes
 
-- Add in py.typed file so mypy/pyright acknowledge type hints. [[#4](https://github.com/NRWLDev/rfc9457/issues/4)] [[8ce87c1](https://github.com/NRWLDev/rfc9457/commit/8ce87c14f37d28e830b8a9e4c3c5092148fe2a4a)]
+- Add in py.typed file so mypy/pyright acknowledge type hints. [#4](https://github.com/NRWLDev/rfc9457/issues/4) [[8ce87c1](https://github.com/NRWLDev/rfc9457/commit/8ce87c14f37d28e830b8a9e4c3c5092148fe2a4a)]
 
 ## v0.0.7 - 2024-05-23
 
 ### Features and Improvements
 
-- Support headers as a first class attribute. [[#1](https://github.com/NRWLDev/rfc9457/issues/1)] [[a6e1bc2](https://github.com/NRWLDev/rfc9457/commit/a6e1bc245c884ff5ab0d40b821bab94b107cc9ca)]
+- Support headers as a first class attribute. [#1](https://github.com/NRWLDev/rfc9457/issues/1) [[a6e1bc2](https://github.com/NRWLDev/rfc9457/commit/a6e1bc245c884ff5ab0d40b821bab94b107cc9ca)]
 
 ## v0.0.6 - 2024-05-22
 
