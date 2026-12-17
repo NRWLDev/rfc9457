@@ -8,12 +8,19 @@ def problem_response(description: str, examples: list[dict], component: str = "P
 
     `examples` should be in the form of marshalled problems.
     """
-    examples_ = {
-        ex["title"]: {
-            "value": ex,
-        }
-        for ex in examples
-    }
+    if not examples:
+        msg = "At least one example is required."
+        raise ValueError(msg)
+
+    examples_: dict[str, dict[str, Any]] = {}
+    for ex in examples:
+        key = ex["title"]
+        n = 1
+        while key in examples_:
+            n += 1
+            key = f"{ex['title']} ({n})"
+        examples_[key] = {"value": ex}
+
     ret_val: dict[str, str | dict[str, dict[str, Any]]] = {
         "description": description,
         "content": {
@@ -25,9 +32,7 @@ def problem_response(description: str, examples: list[dict], component: str = "P
         },
     }
     key = "examples" if len(examples) > 1 else "example"
-    ret_val["content"]["application/problem+json"][key] = (
-        examples_ if len(examples) > 1 else examples_[examples[0]["title"]]["value"]
-    )
+    ret_val["content"]["application/problem+json"][key] = examples_ if len(examples) > 1 else examples[0]
 
     return ret_val
 

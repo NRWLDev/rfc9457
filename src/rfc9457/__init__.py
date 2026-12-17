@@ -1,4 +1,4 @@
-"""Implement RFC9547 compatible exceptions.
+"""Implement RFC9457 compatible exceptions.
 
 https://www.rfc-editor.org/rfc/rfc9457.html
 """
@@ -15,6 +15,13 @@ if t.TYPE_CHECKING:
     from collections.abc import Mapping, MutableMapping
 
 CONVERT_RE = re.compile(r"(?<!^)(?=[A-Z])")
+
+
+class _TemplateValues(dict[str, t.Any]):
+    """Leave unknown placeholders in a uri template untouched."""
+
+    def __missing__(self, key: str) -> str:
+        return f"{{{key}}}"
 
 
 def error_class_to_type(exc: Exception) -> str:
@@ -43,7 +50,6 @@ class Problem(Exception):  # noqa: N818
         self.title = title
         self.detail = detail
         self.status = status
-        self.status_code = status  # work around for sentry integrations that expect status_code attr
         self.headers = headers
         self.extras = kwargs
 
@@ -52,11 +58,20 @@ class Problem(Exception):  # noqa: N818
             msg = f"Illegal extra keys: {bad_extras}"
             raise ValueError(msg)
 
+    def __reduce__(self) -> tuple[t.Any, ...]:
+        # Rebuild from instance state rather than `args`, which only holds positional arguments.
+        return (self.__class__.__new__, (self.__class__, *self.args), self.__dict__)
+
     def __str__(self) -> str:
         return self.title
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}<title={self.title}; detail={self.detail}>"
+
+    @property
+    def status_code(self) -> int:
+        """Alias of `status`, for sentry integrations that expect a status_code attribute."""
+        return self.status
 
     @property
     def type(self) -> str:
@@ -76,6 +91,7 @@ class Problem(Exception):  # noqa: N818
         Args:
         ----
             uri: URI / URI template to use as the type; will substitute '{status}', '{title}', '{type}', and **extras.
+                Placeholders with no matching value are left untouched.
             strict: If true, enforce type as a uri, and treat unset types as 'about:blank'.
         """
         if strict and not uri:
@@ -85,7 +101,9 @@ class Problem(Exception):  # noqa: N818
         # Default to type as uri if not strict, and not supplied
         uri = uri or "{type}"
 
-        type_ = uri.format(status=self.status, type=self.type, title=self.title, **self.extras)
+        type_ = uri.format_map(
+            _TemplateValues(self.extras, status=self.status, type=self.type, title=self.title),
+        )
 
         if strict and not self._type:
             type_ = "about:blank"

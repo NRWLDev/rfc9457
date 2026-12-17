@@ -1,4 +1,6 @@
-from rfc9457 import Problem
+import pytest
+
+from rfc9457 import BadRequestProblem, NotFoundProblem, Problem
 from rfc9457.openapi import problem_component, problem_response
 
 
@@ -154,4 +156,25 @@ def test_custom_problem_component():
             "errors",
         ],
         "title": "RequestValidationError",
+    }
+
+
+def test_problem_response_requires_examples():
+    with pytest.raises(ValueError, match=r"At least one example is required."):
+        problem_response(description="Client Error", examples=[])
+
+
+def test_problem_response_duplicate_titles():
+    examples = [
+        NotFoundProblem("first").marshal(),
+        NotFoundProblem("second").marshal(),
+        BadRequestProblem("third").marshal(),
+    ]
+
+    response = problem_response(description="Client Error", examples=examples)
+
+    assert response["content"]["application/problem+json"]["examples"] == {
+        "Base http exception.": {"value": examples[0]},
+        "Base http exception. (2)": {"value": examples[1]},
+        "Base http exception. (3)": {"value": examples[2]},
     }
