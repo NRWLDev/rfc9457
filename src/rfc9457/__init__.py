@@ -5,13 +5,14 @@ https://www.rfc-editor.org/rfc/rfc9457.html
 
 from __future__ import annotations
 
+import copy
 import re
 import typing as t
 
 from multidict import CIMultiDict
 
 if t.TYPE_CHECKING:
-    from collections.abc import MutableMapping
+    from collections.abc import Mapping, MutableMapping
 
 CONVERT_RE = re.compile(r"(?<!^)(?=[A-Z])")
 
@@ -110,10 +111,10 @@ class StatusProblem(Problem):
     def __init__(
         self,
         detail: str | None = None,
-        headers: MutableMapping[str, str] | None = None,
+        headers: Mapping[str, str] | None = None,
         **kwargs,
     ) -> None:
-        headers_ = (self.headers_ or CIMultiDict()).copy()  # type: ignore[unresolved-attribute]
+        headers_ = copy.copy(self.headers_ or CIMultiDict())
         if headers:
             headers_.update(headers)
 
@@ -137,7 +138,7 @@ class RedirectProblem(StatusProblem):
         self,
         location: str,
         detail: str | None = None,
-        headers: MutableMapping[str, str] | None = None,
+        headers: Mapping[str, str] | None = None,
         **kwargs,
     ) -> None:
         headers_ = CIMultiDict(Location=location)
