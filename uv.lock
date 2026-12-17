@@ -565,7 +565,7 @@ dependencies = [
     { name = "multidict" },
 ]
 
-[package.optional-dependencies]
+[package.dev-dependencies]
 dev = [
     { name = "changelog-gen" },
     { name = "prek" },
@@ -577,17 +577,18 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [
-    { name = "changelog-gen", marker = "extra == 'dev'", specifier = ">=0.13.8" },
-    { name = "multidict", specifier = ">=6.0.5" },
-    { name = "prek", marker = "extra == 'dev'", specifier = ">=0.4.10" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.2" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=7.0.0" },
-    { name = "pytest-random-order", marker = "extra == 'dev'", specifier = ">=1.2.0" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.14.10" },
-    { name = "ty", marker = "extra == 'dev'", specifier = ">=1.0.0" },
+requires-dist = [{ name = "multidict", specifier = ">=6.0.5" }]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "changelog-gen", specifier = ">=0.13.8" },
+    { name = "prek", specifier = ">=0.4.10" },
+    { name = "pytest", specifier = ">=9.0.2" },
+    { name = "pytest-cov", specifier = ">=7.0.0" },
+    { name = "pytest-random-order", specifier = ">=1.2.0" },
+    { name = "ruff", specifier = ">=0.14.10" },
+    { name = "ty", specifier = ">=1.0.0" },
 ]
-provides-extras = ["dev"]
 
 [[package]]
 name = "rich"
