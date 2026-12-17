@@ -34,7 +34,7 @@ dependencies = [
 [project.urls]
 homepage="https://github.com/NRWLDev/rfc9457/"
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "changelog-gen >= 0.13.8",
     "pytest >= 9.0.2",
