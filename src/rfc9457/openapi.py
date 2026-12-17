@@ -1,9 +1,13 @@
 from __future__ import annotations
 
-from typing import Any
+import typing as t
 
 
-def problem_response(description: str, examples: list[dict], component: str = "Problem") -> dict:
+def problem_response(
+    description: str,
+    examples: list[dict[str, t.Any]],
+    component: str = "Problem",
+) -> dict[str, t.Any]:
     """Generate an openapi response definition for a problem.
 
     `examples` should be in the form of marshalled problems.
@@ -12,7 +16,7 @@ def problem_response(description: str, examples: list[dict], component: str = "P
         msg = "At least one example is required."
         raise ValueError(msg)
 
-    examples_: dict[str, dict[str, Any]] = {}
+    examples_: dict[str, dict[str, t.Any]] = {}
     for ex in examples:
         key = ex["title"]
         n = 1
@@ -21,27 +25,29 @@ def problem_response(description: str, examples: list[dict], component: str = "P
             key = f"{ex['title']} ({n})"
         examples_[key] = {"value": ex}
 
-    ret_val: dict[str, str | dict[str, dict[str, Any]]] = {
-        "description": description,
-        "content": {
-            "application/problem+json": {
-                "schema": {
-                    "$ref": f"#/components/schemas/{component}",
-                },
-            },
+    media_type: dict[str, t.Any] = {
+        "schema": {
+            "$ref": f"#/components/schemas/{component}",
         },
     }
-    key = "examples" if len(examples) > 1 else "example"
-    ret_val["content"]["application/problem+json"][key] = examples_ if len(examples) > 1 else examples[0]
+    if len(examples) > 1:
+        media_type["examples"] = examples_
+    else:
+        media_type["example"] = examples[0]
 
-    return ret_val
+    return {
+        "description": description,
+        "content": {
+            "application/problem+json": media_type,
+        },
+    }
 
 
 def problem_component(
     title: str,
     required: list[str] | None = None,
-    **kwargs: dict[str, Any],
-) -> dict:
+    **kwargs: dict[str, t.Any],
+) -> dict[str, t.Any]:
     """Generate an openapi component definition for a problem."""
     required = required or []
     extras = kwargs or {

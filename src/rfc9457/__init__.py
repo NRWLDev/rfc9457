@@ -5,16 +5,17 @@ https://www.rfc-editor.org/rfc/rfc9457.html
 
 from __future__ import annotations
 
-import copy
 import re
 import typing as t
 
 from multidict import CIMultiDict
 
 if t.TYPE_CHECKING:
-    from collections.abc import Mapping, MutableMapping
+    from collections.abc import Mapping
 
-CONVERT_RE = re.compile(r"(?<!^)(?=[A-Z])")
+# Split before a capital that follows a lowercase letter or digit, and before the last capital of an acronym.
+CONVERT_RE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+_RESERVED_EXTRAS = frozenset({"type", "title", "status", "detail"})
 
 
 class _TemplateValues(dict[str, t.Any]):
@@ -25,9 +26,19 @@ class _TemplateValues(dict[str, t.Any]):
 
 
 def error_class_to_type(exc: Exception) -> str:
-    """Convert an exception class name to a `problem-type` string."""
-    type_ = "".join(exc.__class__.__name__.rsplit("Error", 1))
+    """Convert an exception class name to a `problem-type` string.
+
+    A trailing `Error` is dropped, and acronyms are kept together: `HTTPTimeoutError` becomes `http-timeout`.
+    """
+    type_ = exc.__class__.__name__.removesuffix("Error")
     return CONVERT_RE.sub("-", type_).lower()
+
+
+def _validate_extras(extras: Mapping[str, t.Any]) -> None:
+    bad_extras = {k for k in extras if k in _RESERVED_EXTRAS or not k.strip()}
+    if bad_extras:
+        msg = f"Illegal extra keys: {bad_extras}"
+        raise ValueError(msg)
 
 
 class Problem(Exception):  # noqa: N818
@@ -43,20 +54,16 @@ class Problem(Exception):  # noqa: N818
         type_: str | None = None,
         detail: str | None = None,
         status: int = 500,
-        headers: MutableMapping[str, str] | None = None,
+        headers: Mapping[str, str] | None = None,
         **kwargs: t.Any,
     ) -> None:
+        _validate_extras(kwargs)
         self._type = type_
         self.title = title
         self.detail = detail
         self.status = status
         self.headers = headers
         self.extras = kwargs
-
-        bad_extras = {k for k in self.extras if k == "type" or not k.strip()}
-        if len(bad_extras) > 0:
-            msg = f"Illegal extra keys: {bad_extras}"
-            raise ValueError(msg)
 
     def __reduce__(self) -> tuple[t.Any, ...]:
         # Rebuild from instance state rather than `args`, which only holds positional arguments.
@@ -124,7 +131,7 @@ class StatusProblem(Problem):
     type_: str | None = None
     title: str = "Base http exception."
     status: int = 500
-    headers_: MutableMapping[str, str] | None = None
+    headers_: Mapping[str, str] | None = None
 
     def __init__(
         self,
@@ -132,7 +139,9 @@ class StatusProblem(Problem):
         headers: Mapping[str, str] | None = None,
         **kwargs: t.Any,
     ) -> None:
-        headers_ = copy.copy(self.headers_ or CIMultiDict())
+        # Check here too: reserved names clash with the arguments passed to Problem and would raise TypeError.
+        _validate_extras(kwargs)
+        headers_ = CIMultiDict(self.headers_ or {})
         if headers:
             headers_.update(headers)
 
