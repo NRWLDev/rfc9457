@@ -1,4 +1,5 @@
 import pickle
+from types import MappingProxyType
 
 import pytest
 from multidict import CIMultiDict
@@ -107,11 +108,52 @@ def test_repr(exc):
     [
         " ",
         "type",
+        "title",
+        "status",
     ],
 )
 def test_init_with_bad_extras(extra):
     with pytest.raises(ValueError, match=f"Illegal extra keys: {{'{extra}'}}"):
         NotFoundError(**{extra: "value"})  # type: ignore[invalid-argument-type]
+
+
+@pytest.mark.parametrize("extra", [" ", "type"])
+def test_problem_init_with_bad_extras(extra):
+    with pytest.raises(ValueError, match=f"Illegal extra keys: {{'{extra}'}}"):
+        error.Problem("title", **{extra: "value"})  # type: ignore[invalid-argument-type]
+
+
+def test_redirect_init_with_bad_extras():
+    with pytest.raises(ValueError, match=r"Illegal extra keys: \{'title'\}"):
+        error.RedirectProblem("/new", title="value")
+
+
+class HTTPTimeoutError(Exception): ...
+
+
+class HTTP2Error(Exception): ...
+
+
+class ErrorBudgetExceeded(Exception): ...  # noqa: N818 - checks a name without the Error suffix
+
+
+class ServerErrorHandlerError(Exception): ...
+
+
+@pytest.mark.parametrize(
+    ("exc", "type_"),
+    [
+        (NotFoundError, "not-found"),
+        (error.NotFoundProblem, "not-found-problem"),
+        (error.Problem, "problem"),
+        (HTTPTimeoutError, "http-timeout"),
+        (HTTP2Error, "http2"),
+        (ErrorBudgetExceeded, "error-budget-exceeded"),
+        (ServerErrorHandlerError, "server-error-handler"),
+    ],
+)
+def test_error_class_to_type(exc, type_):
+    assert error.error_class_to_type(exc.__new__(exc)) == type_
 
 
 def test_marshal_with_extras():
@@ -210,3 +252,19 @@ def test_pickle_round_trip(exc):
     assert loaded.args == exc.args
     assert loaded.__dict__ == exc.__dict__
     assert loaded.marshal() == exc.marshal()
+
+
+class ReadOnlyHeaderError(error.BadRequestProblem):
+    headers_ = MappingProxyType({"Header1": "value1"})
+
+
+def test_class_headers_accept_read_only_mapping():
+    e = ReadOnlyHeaderError(detail="detail", headers={"header1": "value2"})
+
+    assert e.headers == CIMultiDict(header1="value2")
+
+
+def test_problem_accepts_mapping_headers():
+    e = error.Problem("title", headers={"header1": "value1"})
+
+    assert e.headers == {"header1": "value1"}
