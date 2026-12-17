@@ -37,7 +37,7 @@ class Problem(Exception):  # noqa: N818
         detail: str | None = None,
         status: int = 500,
         headers: MutableMapping[str, str] | None = None,
-        **kwargs,
+        **kwargs: t.Any,
     ) -> None:
         self._type = type_
         self.title = title
@@ -112,7 +112,7 @@ class StatusProblem(Problem):
         self,
         detail: str | None = None,
         headers: Mapping[str, str] | None = None,
-        **kwargs,
+        **kwargs: t.Any,
     ) -> None:
         headers_ = copy.copy(self.headers_ or CIMultiDict())
         if headers:
@@ -139,7 +139,7 @@ class RedirectProblem(StatusProblem):
         location: str,
         detail: str | None = None,
         headers: Mapping[str, str] | None = None,
-        **kwargs,
+        **kwargs: t.Any,
     ) -> None:
         headers_ = CIMultiDict(Location=location)
         headers_.update(headers or CIMultiDict())
