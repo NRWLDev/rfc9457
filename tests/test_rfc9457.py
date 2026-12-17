@@ -1,3 +1,5 @@
+import pickle
+
 import pytest
 from multidict import CIMultiDict
 
@@ -168,3 +170,43 @@ def test_redirect_location_headers_override():
     e = CustomRedirect("new-location", "detail", headers=CIMultiDict(location="my-location"))
 
     assert e.headers == CIMultiDict(location="my-location")
+
+
+def test_marshal_uri_leaves_unknown_placeholders():
+    e = NotFoundError("detail")
+
+    assert e.marshal(uri="https://my-docs/errors/{code}/{type}")["type"] == "https://my-docs/errors/{code}/not-found"
+
+
+def test_marshal_uri_with_extras():
+    e = NotFoundError("detail", code="E123")
+
+    assert e.marshal(uri="https://my-docs/errors/{code}")["type"] == "https://my-docs/errors/E123"
+
+
+def test_status_code_follows_status():
+    gone = 410
+    e = NotFoundError("detail")
+    e.status = gone
+
+    assert e.status_code == gone
+
+
+@pytest.mark.parametrize(
+    "exc",
+    [
+        error.Problem("title", type_="custom", detail="detail", status=418, headers={"h": "v"}, code="E1"),
+        error.Problem(title="title", detail="detail"),
+        NotFoundError(detail="detail", code="E1"),
+        HeaderError(detail="detail", headers=CIMultiDict(header2="value2")),
+        error.RedirectProblem(location="/new", detail="detail"),
+        error.RedirectProblem("/new", "detail"),
+    ],
+)
+def test_pickle_round_trip(exc):
+    loaded = pickle.loads(pickle.dumps(exc))  # noqa: S301
+
+    assert type(loaded) is type(exc)
+    assert loaded.args == exc.args
+    assert loaded.__dict__ == exc.__dict__
+    assert loaded.marshal() == exc.marshal()
